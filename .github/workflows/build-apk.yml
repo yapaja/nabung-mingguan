@@ -22,6 +22,10 @@ jobs:
 
       - run: flutter create --platforms=android --project-name nabung_mingguan .
       - name: Align Kotlin JVM target
+            - name: Fix Android Gradle compatibility
+        run: |
+          echo "android.newDsl=false" >> android/gradle.properties
+          echo "android.builtInKotlin=false" >> android/gradle.properties
         run: |
           python3 - <<'PY'
           from pathlib import Path
