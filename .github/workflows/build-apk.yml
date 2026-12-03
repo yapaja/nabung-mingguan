@@ -21,7 +21,25 @@ jobs:
           channel: stable
 
       - run: flutter create --platforms=android --project-name nabung_mingguan .
-
+      - name: Align Kotlin JVM target
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for name in ("android/app/build.gradle.kts", "android/app/build.gradle"):
+              p = Path(name)
+              if p.exists():
+                  s = p.read_text()
+                  if "kotlinOptions" not in s:
+                      s = s.replace(
+                          "    compileOptions {",
+                          '    kotlinOptions { jvmTarget = "11" }\n\n    compileOptions {',
+                          1
+                      )
+                      p.write_text(s)
+                  break
+          else:
+              raise SystemExit("Gradle file not found")
+          PY
       - run: flutter pub get
 
       - run: flutter build apk --release
