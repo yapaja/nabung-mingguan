@@ -1,11 +1,9 @@
-
 name: Build APK
-
 on:
   workflow_dispatch:
   push:
     branches: [main]
-
+    
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,23 +27,9 @@ jobs:
         run: flutter create --platforms=android --project-name nabung_mingguan .
 
       - name: Fix Android Gradle compatibility
-            - name: Align Java target
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          p = Path("android/app/build.gradle.kts")
-          s = p.read_text()
-          s = s.replace(
-              "JavaVersion.VERSION_11",
-              "JavaVersion.VERSION_1_8"
-          )
-          p.write_text(s)
-          PY
         run: |
           echo "android.newDsl=false" >> android/gradle.properties
           echo "android.builtInKotlin=false" >> android/gradle.properties
-
 
       - name: Install dependencies
         run: flutter pub get
@@ -58,3 +42,4 @@ jobs:
         with:
           name: nabung-mingguan-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+
