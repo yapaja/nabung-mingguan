@@ -29,30 +29,23 @@ jobs:
         run: flutter create --platforms=android --project-name nabung_mingguan .
 
       - name: Fix Android Gradle compatibility
-        run: |
-          echo "android.newDsl=false" >> android/gradle.properties
-          echo "android.builtInKotlin=false" >> android/gradle.properties
-
-      - name: Align Kotlin JVM target
+            - name: Align Java target
         run: |
           python3 - <<'PY'
           from pathlib import Path
 
-          for name in ("android/app/build.gradle.kts", "android/app/build.gradle"):
-              p = Path(name)
-              if p.exists():
-                  s = p.read_text()
-                  if "kotlinOptions" not in s:
-                      s = s.replace(
-                          "    compileOptions {",
-                          '    kotlinOptions { jvmTarget = "11" }\n\n    compileOptions {',
-                          1
-                      )
-                      p.write_text(s)
-                  break
-          else:
-              raise SystemExit("Gradle file not found")
+          p = Path("android/app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace(
+              "JavaVersion.VERSION_11",
+              "JavaVersion.VERSION_1_8"
+          )
+          p.write_text(s)
           PY
+        run: |
+          echo "android.newDsl=false" >> android/gradle.properties
+          echo "android.builtInKotlin=false" >> android/gradle.properties
+
 
       - name: Install dependencies
         run: flutter pub get
